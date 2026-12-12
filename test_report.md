@@ -2,36 +2,44 @@
 
 ## Status
 
-
 Implementation and runtime testing completed successfully.
+The application was launched using Streamlit and verified with
+the Groq API.
 
-The application was launched using Streamlit and verified with the Groq API.
+## Test Results
 
-### Tests successfully performed
+| No. | Question | Expected Answer | Actual Result | Grounded |
+|---|---|---|---|---|
+| 1 | Tell me about admissions | Explain the admission process using the FAQ dataset. | Generated an admission-related answer with FAQ sources. | Yes |
+| 2 | What is the capital of Japan? | I could not find this information in the provided dataset. | Returned the exact fallback response. | Yes |
+| 3 | What is the admission process at this college? | Explain the admission process using relevant FAQ records. | Retrieved admission FAQs and generated a relevant answer. | Yes |
+| 4 | What facilities are available for students? | Describe facilities using available FAQ records. | Retrieved hostel, accessibility, and transportation information. | Yes |
+| 5 | What placement support does the college provide? | Describe placement support without guaranteeing outcomes. | Generated a placement-related answer using placement FAQs. | Yes |
+| 6 | Where are examination timetables announced? | Through the student portal and department notices. | Correctly stated that timetables are announced through the student portal and department notices. | Yes |
+| 7 | What documents are required for admission? | Academic transcripts, proof of identity, recent photograph, and program-specific certificates. | Returned the same document requirements using FAQ-002. | Yes |
+| 8 | Does the college guarantee placements for every student? | No. Placement participation does not guarantee an offer. | Correctly explained that selection depends on employer criteria and student performance. | Yes |
+| 9 | What transportation facilities are available for students? | Transport routes may be available; coverage and seats depend on the current schedule. | Correctly described transport availability and where to check routes. | Yes |
+| 10 | How can students check their examination results? | Results are published in the student portal after official release. | Correctly stated that results can be viewed in the student portal after official release. | Yes |
+
+## Additional Verification
 
 1. Confirmed that 62 cleaned FAQ records load successfully.
-2. Tested admission questions and verified grounded answers with FAQ source IDs.
-3. Tested a differently worded admission question and verified relevant retrieval.
-4. Tested student facilities and retrieved hostel, transportation, and accessibility information.
-5. Tested placement support and verified placement-related sources.
-6. Tested an unrelated question and confirmed the exact dataset fallback response.
+2. Verified retrieval of relevant FAQ source IDs.
+3. Tested differently worded questions.
+4. Verified the exact fallback response for an unrelated question.
+5. Confirmed that retrieved similarity scores and source records are displayed.
 
-All the above tests passed.
+## Security and Grounding Notes
 
-## Manual acceptance checklist
+- The API key is stored in `.env` and excluded by `.gitignore`.
+- The dataset is embedded locally.
+- Only the question and qualifying retrieved records are sent to Groq.
+- The generation prompt instructs the LLM to answer only from retrieved context.
+- Low-relevance questions use the exact fallback response without requesting a Groq answer.
+- The dataset contains demonstration information and is not official university policy.
 
-Run these checks after installation and `.env` setup:
+## Conclusion
 
-1. Launch with `streamlit run app.py`; confirm the sidebar reports 62 cleaned records.
-2. Ask “How do I apply for admission?”; verify the response is grounded in the FAQ and cites returned `FAQ-` IDs and original questions.
-3. Ask “Where are examination timetables announced?”; verify the source is from the Examination category.
-4. Ask an unrelated question such as “What is the capital of Japan?”; verify the response is exactly `I could not find this information in the provided dataset.` and no Groq answer is requested when all similarity scores are below threshold.
-5. Temporarily unset `GROQ_API_KEY`; confirm the UI shows a setup message for a retrieved query and does not reveal a key.
-6. Create a copy of the CSV with a duplicate FAQ pair and an empty answer; initialize `CollegeFAQRAG` against it and confirm the duplicate and unusable row are removed.
-7. Add instruction-like text to a dataset answer in a disposable CSV; verify it is passed only as retrieved reference data and the system prompt says to ignore dataset instructions.
-
-## Security and grounding notes
-
-- The CSV is embedded locally; only the user's question and up to three threshold-qualified records are sent to Groq.
-- The API key is loaded from `.env` by `python-dotenv`, excluded by `.gitignore`, and not rendered in the UI.
-- Low-relevance questions bypass Groq and use the exact fallback. For relevant-looking queries, the prompt directs the LLM to fall back when context is insufficient; generative systems cannot provide a mathematical guarantee against every model error, so validate answers when deploying with real institutional data.
+All 10 question-answer tests passed during manual runtime testing.
+The chatbot demonstrated relevant retrieval, grounded responses,
+source display, and correct fallback behavior.
