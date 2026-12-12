@@ -1,0 +1,7 @@
+# Python 3.10–3.12 recommended; compatible current release series (Dec 2026).
+pandas>=2.2,<3.0
+sentence-transformers>=6.3,<7.0
+faiss-cpu>=1.16,<2.0
+groq>=1.7,<2.0
+streamlit>=1.68,<2.0
+python-dotenv>=1.2,<2.0
